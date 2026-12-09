@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Assistant Navigabilité Cessna 172</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:860px;margin:0 auto;padding:24px 16px;background:#f5f7fa;color:#1a2333}
+h1{font-size:1.5rem}small{color:#667}
+.box{display:flex;gap:8px}input{flex:1;padding:12px;font-size:1rem;border:1px solid #bcc;border-radius:8px}
+button{padding:12px 20px;border:0;border-radius:8px;background:#0b5ed7;color:#fff;font-size:1rem;cursor:pointer}
+.card{background:#fff;border-radius:10px;padding:16px;margin-top:16px;box-shadow:0 1px 3px #0002}
+.badge{display:inline-block;background:#0b5ed7;color:#fff;padding:4px 12px;border-radius:99px;font-weight:600}
+.src{font-size:.85rem;border-left:3px solid #0b5ed7;padding-left:10px;margin:10px 0;color:#445}
+.ex{margin:8px 0}.ex a{cursor:pointer;color:#0b5ed7;margin-right:12px;font-size:.9rem}
+#ans{line-height:1.55}#ans p{margin:.5em 0}#ans ul,#ans ol{margin:.5em 0;padding-left:1.4em}#ans h3,#ans h4{margin:.8em 0 .3em}#ans code{background:#eef;padding:1px 5px;border-radius:4px}table{font-size:.85rem;border-collapse:collapse}td,th{padding:3px 10px;border-bottom:1px solid #eee;text-align:left}
+</style></head><body>
+<h1>✈ Assistant Navigabilité – Cessna 172</h1>
+<small>RAG multi-agents : certification · utilisation · réparation · réglementation</small>
+<div class="ex">
+<a onclick="s(this)">What is the maximum takeoff weight of the 172S?</a>
+<a onclick="s(this)">Que faire en cas de panne moteur en vol ?</a>
+<a onclick="s(this)">How to repair corrosion on aluminum?</a>
+<a onclick="s(this)">Qui est responsable de la navigabilité continue ?</a>
+</div>
+<div class="box"><input id="q" placeholder="Pose ta question…" onkeydown="if(event.key=='Enter')ask()"><button onclick="ask()">Envoyer</button></div>
+<div id="out"></div>
+<script>
+function md(t){ // mini rendu Markdown : le texte est échappé AVANT, donc pas d'injection HTML
+ const esc=x=>x.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+ const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*(?!\s)(.+?)\*/g,'$1<i>$2</i>').replace(/`(.+?)`/g,'<code>$1</code>');
+ let out='',list=null;
+ const close=()=>{if(list){out+='</'+list+'>';list=null}};
+ for(const line of t.split('\n')){
+  let m;
+  if(m=line.match(/^\s*[-*•]\s+(.*)/)){if(list!='ul'){close();out+='<ul>';list='ul'}out+='<li>'+inl(m[1])+'</li>'}
+  else if(m=line.match(/^\s*\d+[.)]\s+(.*)/)){if(list!='ol'){close();out+='<ol>';list='ol'}out+='<li>'+inl(m[1])+'</li>'}
+  else if(m=line.match(/^#{1,4}\s+(.*)/)){close();out+='<h4>'+inl(m[1])+'</h4>'}
+  else if(line.trim()===''){close()}
+  else{close();out+='<p>'+inl(line)+'</p>'}
+ }
+ close();return out}
+function s(e){q.value=e.textContent;ask()}
+async function ask(){
+ out.innerHTML='<div class="card">Analyse…</div>';
+ const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q.value})});
+ const d=await r.json(); if(d.error){out.textContent=d.error;return}
+ const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+ out.innerHTML=`<div class="card"><span class="badge">${esc(d.agent)}</span>
+ <details><summary>Scores de sélection</summary><table><tr><th>Agent</th><th>Mots-clés</th><th>Similarité</th><th>Score</th></tr>
+ ${d.scores.map(x=>`<tr><td>${esc(x.agent)}</td><td>${x.keyword}</td><td>${x.similarity}</td><td>${x.score}</td></tr>`).join('')}</table></details>
+ <div id="ans">${md(d.answer)}</div></div>
+ <div class="card"><b>Sources</b>${d.sources.map((p,i)=>`<div class="src">[${i+1}] ${esc(p.doc)} – p.${p.page} (score ${p.score})<br>${esc(p.text)}</div>`).join('')}</div>`;
+}
+</script></body></html>

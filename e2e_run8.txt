@@ -1,0 +1,20 @@
+PASS | agent ok | faits ok | What is the maximum takeoff weight of the 172S?
+PASS | agent ok | faits ok | Quelle est la masse maximale au décollage du 172S ?
+PASS | agent ok | faits ok | Who is the type certificate holder of the Model 172?
+PASS | agent ok | faits ok | Which engine is fitted on the 172S?
+PASS | agent ok | faits ok | What is the never exceed speed (VNE) of the 172?
+PASS | agent ok | faits ok | Quelle est la vitesse de plané optimale en cas de panne moteur ?
+PASS | agent ok | faits ok | What are the engine fire in flight procedures?
+PASS | agent ok | faits ok | What is the maximum baggage weight in area 1?
+PASS | agent ok | faits ok | What is the total fuel capacity and usable fuel of the 172S?
+PASS | agent ok | faits ok | What should I do in case of an electrical fire?
+PASS | agent ok | faits ok | How should corrosion be removed from aluminum alloy?
+PASS | agent ok | faits ok | What is the purpose of safety wire on fasteners?
+PASS | agent ok | faits ok | How do you inspect a bolt for torque and installation?
+PASS | agent ok | faits ok | Comment réparer une fissure dans une tôle d'aluminium ?
+PASS | agent ok | faits ok | Qui est responsable de la navigabilité continue d'un aéronef ?
+PASS | agent ok | faits ok | What is an airworthiness review certificate (ARC)?
+PASS | agent ok | faits ok | What is required to issue a certificate of release to service?
+PASS | agent ok | faits ok | Does Part-M require an aircraft maintenance programme?
+
+Résultat : 18/18
